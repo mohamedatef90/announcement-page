@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(if [ -f package.json ])",
+      "Bash(then cat package.json)",
+      "Bash(else echo \"No package.json found\")",
+      "Bash(fi)",
+      "Bash(if [ -f README.md ])",
+      "Bash(then cat README.md)",
+      "Bash(else echo \"No README.md found\")",
+      "Bash(if [ -f .cursorrules ])",
+      "Bash(then cat .cursorrules)",
+      "Bash(elif [ -f .cursor/rules ])",
+      "Bash(then cat .cursor/rules)",
+      "Bash(else echo \"No cursor rules found\")",
+      "Bash(tsc)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
