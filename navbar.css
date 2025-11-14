@@ -202,19 +202,29 @@
         left: var(--space-sm);
         right: var(--space-sm);
         flex-wrap: wrap;
+        justify-content: center;
     }
-    
+
+    .logo {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+    }
+
     .logo img {
         width: 180px;
     }
-    
+
     .nav-links {
-        gap: var(--space-sm);
-        flex-wrap: wrap;
+        display: none;
     }
-    
+
     .nav-link {
         font-size: 0.75rem;
+    }
+
+    .nav-user {
+        display: none;
     }
 }
 

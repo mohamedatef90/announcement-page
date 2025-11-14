@@ -6,6 +6,7 @@
  * - Touch/swipe support for mobile
  * - Keyboard navigation (arrow keys)
  * - Progress bar updates
+ * - Pagination dots (optional)
  * - Scroll indicator visibility control
  * - No scroll hijacking - only arrow-based navigation
  */
@@ -31,6 +32,7 @@
     const arrowRight = document.getElementById('benefitsArrowRight');
     const slides = document.querySelectorAll('.benefit-slide');
     const scrollDownIndicator = document.querySelector('.scroll-down');
+    const paginationDots = document.querySelectorAll('.benefits-dot');
 
     /**
      * Initialize the benefits slider
@@ -53,6 +55,7 @@
         updateSlider();
         updateArrows();
         updateProgressBar();
+        updatePaginationDots();
         updateScrollIndicator();
 
         console.log('Benefits slider initialized');
@@ -85,6 +88,13 @@
         window.addEventListener('resize', () => {
             updateSlider();
         });
+
+        // Pagination dots click events (if they exist)
+        if (paginationDots && paginationDots.length > 0) {
+            paginationDots.forEach((dot, index) => {
+                dot.addEventListener('click', () => goToSlide(index));
+            });
+        }
     }
 
     /**
@@ -188,6 +198,7 @@
         updateSlider();
         updateProgressBar();
         updateArrows();
+        updatePaginationDots();
         updateScrollIndicator();
 
         // Release lock after animation
@@ -202,13 +213,24 @@
     function updateSlider() {
         if (!slidesContainer) return;
 
-        // Calculate transform based on current slide
-        const slideWidth = window.innerWidth;
-        const translateX = currentSlide * slideWidth;
+        const isMobile = window.innerWidth <= 768;
 
-        // Apply transform with smooth transition
-        slidesContainer.style.transition = 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
-        slidesContainer.style.transform = `translateX(-${translateX}px)`;
+        if (isMobile) {
+            // Card slider calculation for mobile
+            const cardWidth = window.innerWidth <= 480 ? window.innerWidth * 0.90 : window.innerWidth * 0.85;
+            const gap = window.innerWidth <= 480 ? 16 : 24; // var(--space-sm) or var(--space-md)
+            const translateX = currentSlide * (cardWidth + gap);
+
+            slidesContainer.style.transition = 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
+            slidesContainer.style.transform = `translateX(-${translateX}px)`;
+        } else {
+            // Desktop full-width slides
+            const slideWidth = window.innerWidth;
+            const translateX = currentSlide * slideWidth;
+
+            slidesContainer.style.transition = 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
+            slidesContainer.style.transform = `translateX(-${translateX}px)`;
+        }
     }
 
     /**
@@ -252,6 +274,24 @@
     }
 
     /**
+     * Update pagination dots (if they exist)
+     */
+    function updatePaginationDots() {
+        // Check if pagination dots exist and are visible
+        if (!paginationDots || paginationDots.length === 0) return;
+
+        // Remove active class from all dots
+        paginationDots.forEach(dot => {
+            dot.classList.remove('active');
+        });
+
+        // Add active class to current dot
+        if (paginationDots[currentSlide]) {
+            paginationDots[currentSlide].classList.add('active');
+        }
+    }
+
+    /**
      * Set up Intersection Observer to track when section is in view
      */
     function setupIntersectionObserver() {
@@ -280,6 +320,7 @@
                         updateSlider();
                         updateProgressBar();
                         updateArrows();
+                        updatePaginationDots();
                     }
                 }
             });
