@@ -120,26 +120,77 @@
     animation-delay: 200ms;
 }
 
-.loading-content h2 {
-    font-size: clamp(var(--font-size-lg), 3vw, var(--font-size-xl));
-    font-weight: var(--font-weight-bold);
-    color: var(--color-fg);
-    margin: 0;
-    padding: 0 var(--space-md);
-    opacity: 1;
-    min-height: 40px;
+/* Loading subtitle container - overflow hidden for swipe effect */
+.loading-subtitle-container {
+    overflow: hidden;
+    height: 50px;
     display: flex;
     align-items: center;
     justify-content: center;
-    text-align: center;
-    animation: fadeInSubtitle 600ms ease-out forwards;
-    animation-delay: 800ms;
-    animation-fill-mode: backwards;
+    position: relative;
+    width: 1300px;
+    max-width: 500px;
+    margin: var(--space-md) auto 0;
 }
 
-.loading-content h2.fade-subtitle {
-    opacity: 0.4;
-    transition: opacity 200ms ease-out;
+/* Loading subtitle h3 - swipe up animation */
+.loading-subtitle {
+    font-size: clamp(18px, 3vw, 28px);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-fg);
+    margin: 0;
+    padding: 0 var(--space-md);
+    display: block;
+    text-align: center;
+    position: absolute;
+    width: 100%;
+    left: 0;
+    top: 50%;
+    white-space: nowrap;
+    letter-spacing: 0.01em;
+    /* Initial state - positioned below */
+    opacity: 0;
+    transform: translate(0, calc(-50% + 100%));
+    transition: none;
+}
+
+/* Initial fade-in for first subtitle */
+.loading-subtitle.fade-in {
+    animation: subtitleInitialFadeIn 600ms ease-out forwards;
+    animation-delay: 1000ms;
+}
+
+/* Active state - visible and centered */
+.loading-subtitle.active {
+    opacity: 1;
+    transform: translate(0, -50%);
+    transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease-out;
+}
+
+/* Swipe out - slides up and fades */
+.loading-subtitle.swipe-out {
+    opacity: 0;
+    transform: translate(0, calc(-50% - 100%));
+    transition: transform 0.5s cubic-bezier(0.6, 0.04, 0.98, 0.335), opacity 0.4s ease-in;
+}
+
+/* Ready position - below viewport, ready to swipe in */
+.loading-subtitle.swipe-in-ready {
+    opacity: 0;
+    transform: translate(0, calc(-50% + 100%));
+    transition: none;
+}
+
+/* Initial fade-in animation */
+@keyframes subtitleInitialFadeIn {
+    from {
+        opacity: 0;
+        transform: translate(0, calc(-50% + 30px));
+    }
+    to {
+        opacity: 1;
+        transform: translate(0, -50%);
+    }
 }
 
 .loading-progress {
@@ -278,9 +329,11 @@
         opacity: 1;
     }
 
-    .loading-content h2 {
-        animation: none;
-        opacity: 1;
+    .loading-subtitle {
+        animation: none !important;
+        transition: none !important;
+        opacity: 1 !important;
+        transform: translate(0, -50%) !important;
     }
 
     .loading-progress {
@@ -314,8 +367,13 @@
         width: 150px;
     }
 
-    .loading-content h2 {
-        font-size: var(--font-size-base);
+    .loading-subtitle-container {
+        height: 45px;
+        max-width: 90%;
+    }
+
+    .loading-subtitle {
+        font-size: clamp(16px, 4vw, 22px);
         padding: 0 var(--space-sm);
     }
 
@@ -326,6 +384,18 @@
     .loading-enter-btn {
         padding: var(--space-sm) var(--space-lg);
         font-size: 12px;
+    }
+}
+
+/* Extra small screens */
+@media (max-width: 480px) {
+    .loading-subtitle-container {
+        height: 40px;
+        max-width: 95%;
+    }
+
+    .loading-subtitle {
+        font-size: clamp(14px, 5vw, 18px);
     }
 }
 
@@ -651,6 +721,71 @@ body {
     width: 100%;
     text-align: center;
     z-index: 1;
+    position: relative;
+}
+
+/* Video Background Overlay for Section 1 */
+.section-video-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.section-video-bg {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    opacity: 0.2;
+    /* Scale video to cover entire viewport */
+    /* Use object-fit to cover while maintaining aspect ratio */
+    width: 100vw;
+    height: 100vh;
+    min-width: 100vw;
+    min-height: 100vh;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    object-fit: cover; /* Cover the entire area while maintaining aspect ratio */
+}
+
+/* For tall/narrow viewports */
+@media (max-aspect-ratio: 16/9) {
+    .section-video-bg {
+        width: 177.77vh; /* 16:9 aspect ratio (100vh * 16/9) */
+        height: 100vh;
+        min-width: 177.77vh;
+    }
+}
+
+/* Add dark overlay to ensure text readability - above video but below content */
+#s1::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* Ensure section content is above video and overlay */
+#s1 .section-content {
+    position: relative;
+    z-index: 2;
+}
+
+/* Mobile optimizations for video background */
+@media (max-width: 768px) {
+    /* Adjust overlay opacity for mobile - slightly darker for better readability */
+    #s1::after {
+        background: rgba(0, 0, 0, 0.5);
+    }
 }
 
 /* Section Icons */
@@ -758,6 +893,47 @@ body {
     margin-left: auto;
     margin-right: auto;
     line-height: var(--line-height-base);
+}
+
+/* Launch Date Highlight */
+.launch-date {
+    color: var(--color-fg);
+    font-weight: var(--font-weight-bold);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.05) 100%);
+    padding: 4px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    white-space: nowrap;
+    display: inline-block;
+    position: relative;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+/* Subtle pulsing glow animation */
+@media (prefers-reduced-motion: no-preference) {
+    .launch-date {
+        animation: launchDateGlow 2s ease-in-out infinite;
+    }
+}
+
+@keyframes launchDateGlow {
+    0%, 100% {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2), 0 0 15px rgba(255, 255, 255, 0.1);
+    }
+    50% {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2), 0 0 20px rgba(255, 255, 255, 0.2);
+    }
+}
+
+/* Mobile adjustments for launch date */
+@media (max-width: 768px) {
+    .launch-date {
+        display: inline;
+        padding: 2px 8px;
+        font-size: 0.95em;
+    }
 }
 
 /* Benefits List */
@@ -2774,6 +2950,57 @@ body {
     pointer-events: none;
 }
 
+/* Blinking animation for right arrow */
+.benefits-arrow-right.blink {
+    animation: arrowBlink 1.5s ease-in-out infinite;
+}
+
+@keyframes arrowBlink {
+    0%, 100% {
+        opacity: 1;
+        transform: translateX(30px) scale(1);
+    }
+    50% {
+        opacity: 0.4;
+        transform: translateX(30px) scale(1.1);
+    }
+}
+
+/* Ensure blinking animation works on mobile */
+@media (max-width: 768px) {
+    .benefits-arrow-right.blink {
+        animation: arrowBlinkMobile 1.5s ease-in-out infinite;
+    }
+
+    @keyframes arrowBlinkMobile {
+        0%, 100% {
+            opacity: 1;
+            transform: translateX(20px) scale(1);
+        }
+        50% {
+            opacity: 0.4;
+            transform: translateX(20px) scale(1.1);
+        }
+    }
+}
+
+@media (max-width: 480px) {
+    .benefits-arrow-right.blink {
+        animation: arrowBlinkSmall 1.5s ease-in-out infinite;
+    }
+
+    @keyframes arrowBlinkSmall {
+        0%, 100% {
+            opacity: 1;
+            transform: translateX(16px) scale(1);
+        }
+        50% {
+            opacity: 0.4;
+            transform: translateX(16px) scale(1.1);
+        }
+    }
+}
+
 /* Mobile Responsive */
 @media (max-width: 768px) {
     .benefit-content {
@@ -2884,6 +3111,12 @@ body {
 
     .benefits-progress-bar {
         transition: none;
+    }
+
+    /* Disable blinking animation for reduced motion */
+    .benefits-arrow-right.blink {
+        animation: none;
+        opacity: 1;
     }
 }
 

@@ -241,9 +241,13 @@
         if (currentSlide === TOTAL_SLIDES - 1) {
             arrowRight.classList.add('disabled');
             arrowRight.setAttribute('disabled', 'true');
+            // Remove blinking animation when reaching last slide
+            arrowRight.classList.remove('blink');
         } else {
             arrowRight.classList.remove('disabled');
             arrowRight.removeAttribute('disabled');
+            // Add blinking animation when not on last slide
+            arrowRight.classList.add('blink');
         }
     }
 
