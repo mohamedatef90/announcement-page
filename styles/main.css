@@ -1610,33 +1610,74 @@ body {
         letter-spacing: 1px;
     }
 
-    /* Resize hero section title for mobile with typing animation */
+    /* Resize hero section title for mobile - two lines */
     #s1 .section-title {
         font-size: clamp(1.2rem, 5vw, 2rem);
-        white-space: nowrap;
+        white-space: normal;
         line-height: 1.4;
-        overflow: hidden;
-        display: inline-block;
+        overflow: visible;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
         max-width: 100%;
         letter-spacing: 0.02em;
         position: relative;
+        gap: 0;
     }
 
-    /* Enable typing animation on mobile - character by character */
-    #s1 .section-title.start-typing {
-        animation: typing 4s steps(45, end);
+    /* First line with typing animation */
+    #s1 .section-title .title-line-1 {
+        display: inline-block;
+        overflow: hidden;
+        white-space: nowrap;
+        max-width: 100%;
+        position: relative;
     }
 
-    /* Show cursor on mobile with fadeout */
-    #s1 .section-title::after {
-        content: '';
-        position: absolute;
-        right: 0;
-        top: 0;
-        bottom: 0;
-        width: 2px;
-        background: var(--color-fg);
-        animation: blink-caret-with-fadeout 5.5s step-end forwards;
+    #s1 .section-title.start-typing .title-line-1 {
+        animation: typing-line1 2.5s steps(25, end);
+    }
+
+    /* Hide cursor for first line */
+    #s1 .section-title .title-line-1::after {
+        display: none;
+    }
+
+    /* Second line with typing animation */
+    #s1 .section-title .title-line-2 {
+        display: inline-block;
+        overflow: hidden;
+        white-space: nowrap;
+        max-width: 100%;
+        opacity: 0;
+        position: relative;
+    }
+
+    #s1 .section-title.start-typing .title-line-2 {
+        animation: typing-line2 2s steps(15, end) 2.5s forwards;
+    }
+
+    /* Hide cursor for second line */
+    #s1 .section-title .title-line-2::after {
+        display: none;
+    }
+
+    /* Keyframes for first line typing */
+    @keyframes typing-line1 {
+        from { width: 0; }
+        to { width: 100%; }
+    }
+
+    /* Keyframes for second line typing */
+    @keyframes typing-line2 {
+        0% {
+            opacity: 1;
+            width: 0;
+        }
+        100% {
+            opacity: 1;
+            width: 100%;
+        }
     }
 
     /* Adjust section title sizing for all sections */
@@ -1650,14 +1691,6 @@ body {
     #s1 .section-title {
         font-size: clamp(1rem, 5.5vw, 1.5rem);
         letter-spacing: 0.01em;
-    }
-
-    #s1 .section-title.start-typing {
-        animation: typing 4.5s steps(50, end);
-    }
-
-    #s1 .section-title::after {
-        animation: blink-caret-with-fadeout 6s step-end forwards;
     }
 }
 
